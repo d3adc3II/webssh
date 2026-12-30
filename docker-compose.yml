@@ -10,7 +10,7 @@ services:
       CORS_ORIGINS: https://webssh.ntn.com.sg
       ALLOW_CORS_WILDCARD: "false"
       TRUSTED_PROXIES: "1"
-      TRUSTED_PROXY_CIDRS: 172.25.0.0/16
+      TRUSTED_PROXY_CIDRS: 172.25.0.2/32
       SESSION_COOKIE_SECURE: "true"
       ALLOWED_HOSTS: webssh.ntn.com.sg
       TMUX_SESSION_PREFIX: webssh

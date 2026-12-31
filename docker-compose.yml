@@ -40,7 +40,7 @@ services:
       traefik.http.routers.webssh.service: webssh
       traefik.http.services.webssh.loadbalancer.server.port: "5000"
       traefik.http.routers.webssh.middlewares: webssh-lan,security-headers@file
-      traefik.http.middlewares.webssh-lan.ipallowlist.sourcerange: 10.203.1.0/24
+      traefik.http.middlewares.webssh-lan.ipallowlist.sourcerange: 10.203.1.0/24,10.10.10.0/24
     # Image provides its own healthcheck (/app/webssh healthcheck).
 
 volumes:

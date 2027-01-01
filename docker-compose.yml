@@ -1,19 +1,21 @@
-# WebSSH behind Traefik (webssh.ntn.com.sg). Replaces direct :5000 publish.
+# WebSSH behind Traefik. Site-specific values live in .env (not committed).
 services:
   webssh:
-    image: ghcr.io/bifrost0x/webssh:latest
-    container_name: webssh
+    image: ${WEBSSH_IMAGE:-ghcr.io/bifrost0x/webssh:latest}
+    container_name: ${WEBSSH_CONTAINER_NAME:-webssh}
     restart: unless-stopped
     stop_grace_period: 40s
+    env_file:
+      - .env
     environment:
-      DEPLOYMENT_PROFILE: homelab
-      CORS_ORIGINS: https://webssh.ntn.com.sg
-      ALLOW_CORS_WILDCARD: "false"
-      TRUSTED_PROXIES: "1"
-      TRUSTED_PROXY_CIDRS: 172.25.0.2/32
-      SESSION_COOKIE_SECURE: "true"
-      ALLOWED_HOSTS: webssh.ntn.com.sg
-      TMUX_SESSION_PREFIX: webssh
+      DEPLOYMENT_PROFILE: ${DEPLOYMENT_PROFILE:-homelab}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      ALLOW_CORS_WILDCARD: ${ALLOW_CORS_WILDCARD:-false}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-1}
+      TRUSTED_PROXY_CIDRS: ${TRUSTED_PROXY_CIDRS}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS}
+      TMUX_SESSION_PREFIX: ${TMUX_SESSION_PREFIX:-webssh}
       TOTP_ENABLED: ${TOTP_ENABLED:-true}
       OIDC_MFA_AMR_VALUES: ${OIDC_MFA_AMR_VALUES:-}
       OIDC_MFA_ACR_VALUES: ${OIDC_MFA_ACR_VALUES:-}
@@ -22,8 +24,8 @@ services:
       OIDC_STEP_UP_ACR_VALUES: ${OIDC_STEP_UP_ACR_VALUES:-}
       STEP_UP_MAX_AGE_SECONDS: ${STEP_UP_MAX_AGE_SECONDS:-300}
       MAX_UPLOAD_SIZE: ${MAX_UPLOAD_SIZE:-5368709120}
-      BACKUP_TEMP_DIR: /app/recovery
-      BACKUP_RECOVERY_DURABLE: "true"
+      BACKUP_TEMP_DIR: ${BACKUP_TEMP_DIR:-/app/recovery}
+      BACKUP_RECOVERY_DURABLE: ${BACKUP_RECOVERY_DURABLE:-true}
     volumes:
       - webssh_data:/app/data
       - webssh_recovery:/app/recovery
@@ -33,14 +35,14 @@ services:
     labels:
       traefik.enable: "true"
       traefik.docker.network: traefik
-      traefik.http.routers.webssh.rule: Host(`webssh.ntn.com.sg`)
-      traefik.http.routers.webssh.entrypoints: websecure
+      traefik.http.routers.webssh.rule: Host(`${WEBSSH_DOMAIN}`)
+      traefik.http.routers.webssh.entrypoints: ${TRAEFIK_ENTRYPOINT:-websecure}
       traefik.http.routers.webssh.tls: "true"
-      traefik.http.routers.webssh.tls.certresolver: zerossl
+      traefik.http.routers.webssh.tls.certresolver: ${TRAEFIK_CERT_RESOLVER:-zerossl}
       traefik.http.routers.webssh.service: webssh
-      traefik.http.services.webssh.loadbalancer.server.port: "5000"
-      traefik.http.routers.webssh.middlewares: webssh-lan,security-headers@file
-      traefik.http.middlewares.webssh-lan.ipallowlist.sourcerange: 10.203.1.0/24
+      traefik.http.services.webssh.loadbalancer.server.port: ${WEBSSH_PORT:-5000}
+      traefik.http.routers.webssh.middlewares: ${TRAEFIK_MIDDLEWARES:-webssh-lan,security-headers@file}
+      traefik.http.middlewares.webssh-lan.ipallowlist.sourcerange: ${WEBSSH_LAN_SOURCERANGE}
     # Image provides its own healthcheck (/app/webssh healthcheck).
 
 volumes:
@@ -52,4 +54,4 @@ networks:
   default:
   traefik:
     external: true
-    name: traefik
+    name: ${TRAEFIK_NETWORK_NAME:-traefik}
